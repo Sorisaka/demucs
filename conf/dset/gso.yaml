@@ -1,0 +1,20 @@
+# @package _global_
+
+dset:
+  # これだけでよいらしい.
+  wav: /home/yukikago/ProKenB/demucs/train01/datasets/gso
+
+  # train 側（track0001, track0002, ... が入っているディレクトリ）
+  # wav: /home/yukikago/ProKenB/demucs/train01/datasets/gso/train
+
+  # valid 側（コードが参照しない場合もあるので “保険” として書く）
+  # wav_valid: /home/yukikago/ProKenB/demucs/train01/datasets/gso/valid
+
+  samplerate: 44100
+  channels: 2
+
+  # track 内の stem 名（.wavなし）と一致必須
+  sources: [guitar, synthesizer, other]
+
+  # mixture.wav（.wavなし）
+  mixture: mixture

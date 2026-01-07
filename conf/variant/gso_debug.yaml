@@ -1,0 +1,13 @@
+# @package _global_
+
+epochs: 2
+batch_size: 2
+num_workers: 2
+
+# 速く終える（未対応なら無視されるだけ）
+max_batches: 200
+
+# 短セグメント（未対応なら無視されるだけ）
+dset:
+  segment: 4
+  shift: 1
