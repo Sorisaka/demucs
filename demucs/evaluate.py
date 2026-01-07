@@ -1,3 +1,4 @@
+import os
 # Copyright (c) Meta Platforms, Inc. and affiliates.
 # All rights reserved.
 #
@@ -80,6 +81,10 @@ def evaluate(solver, compute_sdr=False):
 
     # we load tracks from the original musdb set
     if args.test.nonhq is None:
+        if args.dset.musdb is None and os.getenv('MUSDB_PATH') is None:
+            logger.warning("MUSDB not configured (args.dset.musdb is None and MUSDB_PATH is unset). Skipping test evaluation.")
+            return {}
+
         test_set = musdb.DB(args.dset.musdb, subsets=["test"], is_wav=True)
     else:
         test_set = musdb.DB(args.test.nonhq, subsets=["test"], is_wav=False)
