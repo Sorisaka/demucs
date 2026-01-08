@@ -17,3 +17,4 @@ Session.vim
 .mypy_cache
 train01/datasets/
 train01/additional_tools/*.wav
+train01/tests/
