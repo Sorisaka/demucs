@@ -2,7 +2,7 @@
 
 dset:
   # これだけでよいらしい.
-  wav: /home/yukikago/ProKenB/demucs/train01/datasets/gso
+  wav: /home/yukikago/ProKenB/demucs/train02/datasets/gso
 
   # train 側（track0001, track0002, ... が入っているディレクトリ）
   # wav: /home/yukikago/ProKenB/demucs/train01/datasets/gso/train
@@ -14,7 +14,7 @@ dset:
   channels: 2
 
   # track 内の stem 名（.wavなし）と一致必須
-  sources: [guitar, synthesizer, other]
+  sources: [guitar, synthesizer, other, vocals]
 
   # mixture.wav（.wavなし）
   mixture: mixture

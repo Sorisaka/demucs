@@ -252,23 +252,50 @@ class Solver(object):
                 self.best_changed = True
 
             # Eval model every `test.every` epoch or on last epoch
-            should_eval = (epoch + 1) % self.args.test.every == 0
+
+            # # 修正前
+            # # should_eval = (epoch + 1) % self.args.test.every == 0
+            # # テストスキップ修正
+            # should_eval = (self.args.test.every is not None) and (self.args.test.every > 0) and ((epoch + 1) % self.args.test.every == 0)
+
+            # is_last = epoch == self.args.epochs - 1
+            # # # Tries to detect divergence in a reliable way and finish job
+            # # # not to waste compute.
+            # # # Commented out as this was super specific to the MDX competition.
+            # # reco = metrics['valid']['main']['reco']
+            # # div = epoch >= 180 and reco > 0.18
+            # # div = div or epoch >= 100 and reco > 0.25
+            # # div = div and self.args.optim.loss == 'l1'
+            # # if div:
+            # #     logger.warning("Finishing training early because valid loss is too high.")
+            # #     is_last = True
+            # if should_eval or is_last:
+            #     # Evaluate on the testset
+            #     logger.info('-' * 70)
+            #     logger.info('Evaluating on the test set...')
+            #     # We switch to the best known model for testing
+            #     if self.args.test.best:
+            #         state = self.best_state
+            #     else:
+            #         state = states.copy_state(self.model.state_dict())
+            #     compute_sdr = self.args.test.sdr and is_last
+            #     with states.swap_state(self.model, state):
+            #         with torch.no_grad():
+            #             metrics['test'] = evaluate(self, compute_sdr=compute_sdr)
+            #     formatted = self._format_test(metrics['test'])
+            #     logger.info(bold(f"Test Summary | Epoch {epoch + 1} | {_summary(formatted)}"))
+
+            # テストを実行するか（every<=0 なら無効。split=false でも無効にしたいなら条件に含める）
+            test_enabled = (self.args.test.every is not None) and (self.args.test.every > 0)
+            # さらに「test.split=false なら完全に test を無効化」したい場合は次も加える:
+            test_enabled = test_enabled and getattr(self.args.test, "split", True)
+            
+            should_eval = test_enabled and ((epoch + 1) % self.args.test.every == 0)
             is_last = epoch == self.args.epochs - 1
-            # # Tries to detect divergence in a reliable way and finish job
-            # # not to waste compute.
-            # # Commented out as this was super specific to the MDX competition.
-            # reco = metrics['valid']['main']['reco']
-            # div = epoch >= 180 and reco > 0.18
-            # div = div or epoch >= 100 and reco > 0.25
-            # div = div and self.args.optim.loss == 'l1'
-            # if div:
-            #     logger.warning("Finishing training early because valid loss is too high.")
-            #     is_last = True
-            if should_eval or is_last:
-                # Evaluate on the testset
+            
+            if test_enabled and (should_eval or is_last):
                 logger.info('-' * 70)
                 logger.info('Evaluating on the test set...')
-                # We switch to the best known model for testing
                 if self.args.test.best:
                     state = self.best_state
                 else:
@@ -279,6 +306,11 @@ class Solver(object):
                         metrics['test'] = evaluate(self, compute_sdr=compute_sdr)
                 formatted = self._format_test(metrics['test'])
                 logger.info(bold(f"Test Summary | Epoch {epoch + 1} | {_summary(formatted)}"))
+            else:
+                # 何が理由で test を飛ばしたかログに出す（デバッグしやすい）
+                if not test_enabled:
+                    logger.info("Skipping test evaluation (test.every<=0 or test.split=false).")
+
             self.link.push_metrics(metrics)
 
             if distrib.rank == 0:
