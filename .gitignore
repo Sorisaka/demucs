@@ -22,3 +22,6 @@ train02/datasets/
 train02/additional_tools/*.wav
 train02/tests/
 /gittools
+final01/datasets/
+final01/additional_tools/*.wav
+final01/tests/
