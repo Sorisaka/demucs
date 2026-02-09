@@ -18,3 +18,6 @@ Session.vim
 train01/datasets/
 train01/additional_tools/*.wav
 train01/tests/
+train02/datasets/
+train02/additional_tools/*.wav
+train02/tests/
